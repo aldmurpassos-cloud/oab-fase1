@@ -407,11 +407,11 @@
           <div style="font-size:13px; font-weight:700; color:var(--primary-text);">Sessão pausada salva</div>
           <div id="paused-banner-info" style="font-size:12px; color:var(--text);">Você parou na questão 1 de 40</div>
         </div>
-        <button id="btn-resume-session" type="button" class="resume-btn">▶ Continuar de onde parei</button>
+        <button id="btn-resume-session" type="button" class="resume-btn">▶ Continuar Sessão Iniciada</button>
       </div>
 
       <!-- Filters -->
-      <section class="panel">
+      <section id="filters-card" class="panel">
         <button id="btn-toggle-filters" type="button" class="filter-toggle">
           <div class="filter-toggle-left">
             <span class="filter-icon-box">
@@ -458,7 +458,14 @@
 
           <div>
             <label for="input-search" class="field-label">Buscar por Tema, Artigo ou Palavra-chave (opcional)</label>
-            <input id="input-search" type="text" class="text-input" placeholder="Ex.: honorários, CPI, usucapião, Súmula, Art. 312..." />
+            <div style="display:flex; gap:8px; align-items:stretch;">
+              <input id="input-search" type="search" enterkeyhint="search" class="text-input" style="flex:1;" placeholder="Ex.: honorários, CPI, usucapião, Súmula, Art. 312..." />
+              <button id="btn-search-go" type="button" title="Buscar questões" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-size:13px; font-weight:700; flex-shrink:0;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Buscar</span>
+              </button>
+            </div>
+            <div id="search-match-count" style="font-size:11px; color:var(--text-muted); margin-top:5px; min-height:15px;"></div>
           </div>
 
           <div class="two-col">
@@ -495,12 +502,22 @@
         </div>
       </section>
 
+      <div id="session-area" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; gap:8px; align-items:stretch;">
+        <input id="session-search-input" type="search" enterkeyhint="search" class="text-input" style="flex:1; background:var(--card);" placeholder="Trocar busca por tema, artigo ou palavra-chave..." />
+        <button id="btn-session-search" type="button" title="Buscar" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:0 12px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-size:12px; font-weight:700; flex-shrink:0;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Buscar</span>
+        </button>
+        <button id="btn-session-clear-search" type="button" title="Limpar busca" class="hidden" style="display:inline-flex; align-items:center; justify-content:center; padding:0 10px; border-radius:11px; border:1px solid var(--border); background:var(--card); color:var(--text-muted); font-size:12px; font-weight:700; flex-shrink:0;">✕</button>
+      </div>
       <div class="toolbar">
         <div style="font-size:13px; font-weight:600; color:var(--text-muted);">
           <span id="session-count-label">0 questões na sessão</span>
           <span id="session-read-label" style="color:var(--emerald); margin-left:6px;"></span>
         </div>
         <div class="seg-group">
+          <button id="btn-back-config" type="button" class="seg-btn" title="Voltar às opções">⚙ Opções</button>
           <button id="view-card" type="button" class="seg-btn">Cartão (Foco)</button>
           <button id="view-list" type="button" class="seg-btn">Lista</button>
         </div>
@@ -572,6 +589,7 @@
       </section>
 
       <section id="list-view" class="hidden" style="display:flex; flex-direction:column; gap:12px;"></section>
+      </div>
     </div>
 
     <!-- ABA 2: ACOMPANHAMENTO DIÁRIO, SEMANAL E MENSAL -->
@@ -665,6 +683,9 @@
       </div>
       <p class="footer-note">
         Material de apoio colaborativo para estudos (OAB Fase 1 — Padrão FGV). Confira eventuais alterações legislativas ou jurisprudenciais posteriores à data de cada sessão.
+      </p>
+      <p id="footer-version" class="footer-note" style="margin-top:4px; font-weight:600;">
+        Versão v2026.12.16 • Base atualizada em 16/12/2026 (1.593 questões)
       </p>
     </footer>
   </main>
@@ -843,12 +864,29 @@
 
     function updatePausedBanner() {
       const banner = document.getElementById('paused-banner');
-      if (state.isPaused && state.sessionIds.length > 0) {
+      const inConfig = document.getElementById('session-area').classList.contains('hidden');
+      if (inConfig && state.sessionIds.length > 0) {
         banner.classList.remove('hidden');
         document.getElementById('paused-banner-info').textContent = `Você parou na questão ${state.currentIndex + 1} de ${state.sessionIds.length}`;
       } else {
         banner.classList.add('hidden');
       }
+    }
+
+    function showConfigScreen() {
+      document.getElementById('filters-card').classList.remove('hidden');
+      document.getElementById('filters-panel').classList.remove('hidden');
+      document.getElementById('chevron-filters').classList.remove('rotate-180');
+      document.getElementById('session-area').classList.add('hidden');
+      updatePausedBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showSessionScreen() {
+      document.getElementById('filters-card').classList.add('hidden');
+      document.getElementById('session-area').classList.remove('hidden');
+      updatePausedBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderFilterControls() {
@@ -904,6 +942,12 @@
       const qtyTxt = state.qty === 'all' ? 'Todas' : `${state.qty} questões`;
       const stMap = { unread: 'Não lidas', all: 'Todas', read: 'Já lidas', fav: 'Favoritas' };
       document.getElementById('filter-summary').textContent = `${modeTxt} • ${qtyTxt} • ${stMap[state.statusFilter]}`;
+      const s1 = document.getElementById('input-search');
+      const s2 = document.getElementById('session-search-input');
+      const sClr = document.getElementById('btn-session-clear-search');
+      if (s1 && s1.value !== state.search) s1.value = state.search;
+      if (s2 && s2.value !== state.search) s2.value = state.search;
+      if (sClr) sClr.classList.toggle('hidden', !(state.search || '').trim());
     }
 
     function copyQuestionText(q, btn) {
@@ -975,10 +1019,7 @@
       state.isPaused = false;
       saveState();
 
-      if (collapsePanel) {
-        document.getElementById('filters-panel').classList.add('hidden');
-        document.getElementById('chevron-filters').classList.add('rotate-180');
-      }
+      showSessionScreen();
       renderSession();
       renderFilterControls();
     }
@@ -1237,7 +1278,54 @@
     document.getElementById('mode-official').addEventListener('click', () => { state.mode = 'official'; state.qty = 'all'; state.shuffle = false; state.statusFilter = 'all'; renderFilterControls(); });
     document.getElementById('btn-select-all-subj').addEventListener('click', () => { state.selectedSubjects = [...ALL_SUBJECTS]; renderFilterControls(); });
     document.getElementById('btn-clear-subj').addEventListener('click', () => { state.selectedSubjects = []; renderFilterControls(); });
-    document.getElementById('input-search').addEventListener('input', e => { state.search = e.target.value; });
+    function updateSearchCount() {
+      const el = document.getElementById('search-match-count');
+      if (!el) return;
+      const q = (state.search || '').trim().toLowerCase();
+      if (!q) { el.textContent = ''; return; }
+      const cnt = QUESTIONS_DB.filter(item => `${item.x || ''} ${item.m} ${item.t} ${item.e} ${item.r} ${item.f}`.toLowerCase().includes(q)).length;
+      el.textContent = cnt > 0 ? `${cnt} questão(ões) no banco com "${state.search.trim()}" — aperte Enter ou clique em Buscar` : `Nenhuma questão encontrada para "${state.search.trim()}"`;
+    }
+    const searchInputEl = document.getElementById('input-search');
+    searchInputEl.addEventListener('input', e => { state.search = e.target.value; updateSearchCount(); });
+    searchInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        state.search = searchInputEl.value;
+        buildSession(true);
+      }
+    });
+    document.getElementById('btn-search-go').addEventListener('click', () => {
+      state.search = searchInputEl.value;
+      buildSession(true);
+    });
+    const sessSearchEl = document.getElementById('session-search-input');
+    sessSearchEl.addEventListener('input', e => {
+      state.search = e.target.value;
+      searchInputEl.value = state.search;
+      updateSearchCount();
+      document.getElementById('btn-session-clear-search').classList.toggle('hidden', !(state.search || '').trim());
+    });
+    sessSearchEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        state.search = sessSearchEl.value;
+        searchInputEl.value = state.search;
+        buildSession(true);
+      }
+    });
+    document.getElementById('btn-session-search').addEventListener('click', () => {
+      state.search = sessSearchEl.value;
+      searchInputEl.value = state.search;
+      buildSession(true);
+    });
+    document.getElementById('btn-session-clear-search').addEventListener('click', () => {
+      state.search = '';
+      sessSearchEl.value = '';
+      searchInputEl.value = '';
+      updateSearchCount();
+      buildSession(true);
+    });
 
     document.querySelectorAll('.status-btn').forEach(btn => btn.addEventListener('click', () => {
       state.statusFilter = btn.getAttribute('data-status'); renderFilterControls();
@@ -1269,17 +1357,20 @@
     document.getElementById('btn-pause-session').addEventListener('click', () => {
       state.isPaused = true;
       saveState();
-      updatePausedBanner();
+      showConfigScreen();
       showToast(`Sessão pausada na questão ${state.currentIndex + 1} de ${state.sessionIds.length}.`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-back-config').addEventListener('click', () => {
+      state.isPaused = true;
+      saveState();
+      showConfigScreen();
     });
 
     document.getElementById('btn-resume-session').addEventListener('click', () => {
       state.isPaused = false;
       saveState();
-      updatePausedBanner();
-      document.getElementById('filters-panel').classList.add('hidden');
-      document.getElementById('chevron-filters').classList.add('rotate-180');
+      showSessionScreen();
       renderSession();
       showToast(`Continuando da questão ${state.currentIndex + 1}!`);
     });
@@ -1379,12 +1470,10 @@
     loadState();
     applyThemeAndFont();
     updateGlobalHeader();
-    if (state.sessionIds.length > 0) {
-      renderFilterControls();
-      renderSession();
-    } else {
-      buildSession(false);
-    }
+    const fv = document.getElementById('footer-version');
+    if (fv) fv.textContent = `Versão v2026.12.16 • Base atualizada em 16/12/2026 (${QUESTIONS_DB.length.toLocaleString('pt-BR')} questões)`;
+    renderFilterControls();
+    showConfigScreen();
   </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7cc98d298457429ca852549e2dacc65c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
