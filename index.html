@@ -349,6 +349,31 @@
       to { width: 100%; }
     }
 
+
+    .exam-countdown-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      z-index: 95;
+      width: min(92vw, 420px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .exam-countdown-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
   </style>
 </head>
 <body>
@@ -360,6 +385,14 @@
     <div id="splash-q-count" class="splash-sub" style="margin-bottom:18px; font-size:11px; color:#94a3b8;">1.593 Questões Comentadas com Fundamentação Legal</div>
     <div class="gold-bar-track" style="margin-bottom:20px;"><div class="gold-bar-fill"></div></div>
     <button id="btn-enter-app" type="button" style="padding:10px 22px; border-radius:12px; border:1px solid #d4af37; background:rgba(212,175,55,0.14); color:#f8fafc; font-size:13px; font-weight:700; cursor:pointer;">Entrar nos Estudos →</button>
+  </div>
+
+  <div id="exam-countdown-banner" class="exam-countdown-banner hidden" role="status" aria-live="polite">
+    <div style="width:38px; height:38px; border-radius:10px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.4); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">⏳</div>
+    <div style="min-width:0;">
+      <div id="exam-countdown-title" style="font-size:13.5px; font-weight:800; color:#facc15; line-height:1.25;"></div>
+      <div id="exam-countdown-sub" style="font-size:11.5px; color:#cbd5e1; margin-top:2px;"></div>
+    </div>
   </div>
 
 
@@ -1757,9 +1790,63 @@
     });
 
 
+    const UPCOMING_OAB_EXAMS = [
+      { name: '48º Exame de Ordem', date: '2027-01-10', label: '10/01/2027' },
+      { name: '49º Exame de Ordem', date: '2027-05-09', label: '09/05/2027' },
+      { name: '50º Exame de Ordem', date: '2027-09-12', label: '12/09/2027' }
+    ];
+
+    let countdownShown = false;
+    function showExamCountdownReminder() {
+      if (countdownShown) return;
+      countdownShown = true;
+      const banner = document.getElementById('exam-countdown-banner');
+      const titleEl = document.getElementById('exam-countdown-title');
+      const subEl = document.getElementById('exam-countdown-sub');
+      if (!banner || !titleEl || !subEl) return;
+
+      const now = new Date();
+      const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let target = null;
+      let diffDays = 0;
+      for (const ex of UPCOMING_OAB_EXAMS) {
+        const [y, m, d] = ex.date.split('-').map(Number);
+        const exDate = new Date(y, m - 1, d);
+        const days = Math.round((exDate - todayLocal) / 86400000);
+        if (days >= 0) {
+          target = ex;
+          diffDays = days;
+          break;
+        }
+      }
+      if (!target) return;
+
+      if (diffDays === 0) {
+        titleEl.textContent = `É hoje! 1ª Fase do ${target.name}`;
+      } else if (diffDays === 1) {
+        titleEl.textContent = `Falta 1 dia para a 1ª Fase (${target.name})`;
+      } else {
+        titleEl.textContent = `Faltam ${diffDays} dias para a 1ª Fase (${target.name})`;
+      }
+      subEl.textContent = `Prova Objetiva em ${target.label} • 13h às 18h (Brasília)`;
+
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => banner.classList.add('show'));
+      });
+      setTimeout(() => {
+        banner.classList.remove('show');
+        setTimeout(() => banner.classList.add('hidden'), 380);
+      }, 3800);
+    }
+
     const splashEl = document.getElementById('splash-screen');
     if (splashEl) {
-      const dismissSplash = () => splashEl.classList.add('hide');
+      const dismissSplash = () => {
+        if (splashEl.classList.contains('hide')) return;
+        splashEl.classList.add('hide');
+        setTimeout(showExamCountdownReminder, 320);
+      };
       setTimeout(dismissSplash, 2400);
       splashEl.addEventListener('click', dismissSplash);
       const enterBtn = document.getElementById('btn-enter-app');
