@@ -543,6 +543,7 @@
               <div id="card-fundamentacao" class="pre-wrap" style="font-size:14px;"></div>
               <div style="margin-top:8px;">
                 <a id="card-planalto-link" href="https://www.planalto.gov.br" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--primary-text); text-decoration:none; padding:5px 10px; border-radius:8px; background:var(--card); border:1px solid var(--border);">Consultar Lei Seca (Planalto) ↗</a>
+                <button id="btn-copy-card" type="button" style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--text); padding:5px 10px; border-radius:8px; background:var(--card); border:1px solid var(--border); margin-left:6px;">📋 Copiar texto</button>
               </div>
             </div>
           </div>
@@ -897,6 +898,32 @@
       document.getElementById('filter-summary').textContent = `${modeTxt} • ${qtyTxt} • ${stMap[state.statusFilter]}`;
     }
 
+    function copyQuestionText(q, btn) {
+      if (!q) return;
+      const txt = `[${q.x || 'Padrão FGV'} - ${q.m}]\n${q.t ? q.t + '\n\n' : ''}${q.e}\n\nResposta Correta: ${q.r}\n\nFundamentação Legal: ${q.f}`;
+      const done = () => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✓ Copiado!';
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
+      }
+    }
+    function fallbackCopy(txt, done) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+
     function buildSession(collapsePanel = false) {
       const readSet = getReadSet();
       const favSet = getFavSet();
@@ -1060,13 +1087,14 @@
             ` : `
               <div style="display:flex; flex-direction:column; gap:8px;">
                 <div class="ans-box"><div class="box-tag">Resposta Correta</div><div class="${cls} pre-wrap" style="font-weight:500;">${q.r}</div></div>
-                <div class="fund-box"><div class="box-tag" style="color:var(--primary-text);">Fundamentação Legal</div><div class="pre-wrap" style="font-size:13px;">${q.f}</div><div style="margin-top:6px;"><a href="${buildPlanaltoUrl(q.f)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--primary-text); text-decoration:none; padding:4px 9px; border-radius:7px; background:var(--card); border:1px solid var(--border);">Consultar Lei Seca (Planalto) ↗</a></div></div>
+                <div class="fund-box"><div class="box-tag" style="color:var(--primary-text);">Fundamentação Legal</div><div class="pre-wrap" style="font-size:13px;">${q.f}</div><div style="margin-top:6px;"><a href="${buildPlanaltoUrl(q.f)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--primary-text); text-decoration:none; padding:4px 9px; border-radius:7px; background:var(--card); border:1px solid var(--border);">Consultar Lei Seca (Planalto) ↗</a><button type="button" class="list-copy-btn" data-id="${q.id}" style="display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--text); padding:4px 9px; border-radius:7px; background:var(--card); border:1px solid var(--border); margin-left:6px;">📋 Copiar texto</button></div></div>
               </div>
             `}
           </article>
         `;
       }).join('');
 
+      listEl.querySelectorAll('.list-copy-btn').forEach(b => b.addEventListener('click', () => { const q = QUESTIONS_BY_ID[Number(b.getAttribute('data-id'))]; copyQuestionText(q, b); }));
       listEl.querySelectorAll('.list-read-btn').forEach(b => b.addEventListener('click', () => toggleRead(Number(b.getAttribute('data-read-id')))));
       listEl.querySelectorAll('.list-fav-btn').forEach(b => b.addEventListener('click', () => toggleFav(Number(b.getAttribute('data-fav-id')))));
       listEl.querySelectorAll('.list-rev-btn').forEach(b => b.addEventListener('click', () => {
@@ -1254,6 +1282,7 @@
       state.revealedIds[state.sessionIds[state.currentIndex]] = true;
       renderCard();
     });
+    document.getElementById('btn-copy-card').addEventListener('click', () => { const qid = state.sessionIds[state.currentIndex]; copyQuestionText(QUESTIONS_BY_ID[qid], document.getElementById('btn-copy-card')); });
     document.getElementById('btn-card-fav').addEventListener('click', () => toggleFav(state.sessionIds[state.currentIndex]));
     document.getElementById('btn-toggle-read').addEventListener('click', () => toggleRead(state.sessionIds[state.currentIndex]));
     document.getElementById('btn-prev').addEventListener('click', () => {
