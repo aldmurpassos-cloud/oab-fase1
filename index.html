@@ -901,14 +901,15 @@
       </section>
 
       <div id="session-area" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <div id="break-reminder-banner" class="hidden" role="status" aria-live="polite" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; width:min(94vw, 480px); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:12px 15px; border-radius:14px; background:var(--card); border:2px solid #0284c7; box-shadow:0 14px 36px rgba(2,132,199,0.28); color:var(--text);">
-        <div style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; flex:1 1 200px; line-height:1.35;">
-          <span style="font-size:20px;">💧</span>
-          <span><strong>50 minutos de estudo!</strong> Sugestão: faça uma pausa de <strong>15 minutos</strong>, levante e tome água.</span>
+      <div id="break-reminder-banner" class="hidden" role="status" aria-live="assertive" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; width:min(94vw, 520px); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:14px 16px; border-radius:14px; background:var(--card); border:2.5px solid #0284c7; box-shadow:0 16px 40px rgba(2,132,199,0.36); color:var(--text);">
+        <div style="font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:10px; flex:1 1 220px; line-height:1.35;">
+          <span style="font-size:22px;">💧</span>
+          <span><strong>50 minutos de uso!</strong> Faça uma pausa de descanso e tome água. <span id="break-countdown" style="display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:rgba(2,132,199,0.16); color:#0284c7; font-size:11.5px; font-weight:800;">Retoma em 10s</span></span>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <button id="btn-break-pause" type="button" style="padding:7px 12px; border-radius:9px; border:none; background:#0284c7; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">⏸ Pausar 15 min</button>
-          <button id="btn-break-dismiss" type="button" title="Continuar estudando" style="padding:6px 9px; border-radius:8px; border:1px solid var(--border); background:var(--card-muted); color:var(--text); font-size:12px; font-weight:700; cursor:pointer;">✕</button>        </div>
+          <button id="btn-break-pause" type="button" style="padding:8px 13px; border-radius:9px; border:none; background:#0284c7; color:#fff; font-size:12px; font-weight:800; cursor:pointer;">⏸ Pausar 15 min</button>
+          <button id="btn-break-dismiss" type="button" title="Fechar aviso e continuar agora" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--card-muted); color:var(--text); font-size:12px; font-weight:700; cursor:pointer;">✕</button>
+        </div>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <button id="btn-back-config" type="button" title="Pausar sessão e voltar à tela inicial de opções" style="display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:11px; border:1.5px solid rgba(79,70,229,0.45); background:var(--card); color:var(--text); font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(15,23,42,0.08);">
@@ -3571,7 +3572,11 @@
     const BREAK_STORAGE_KEY = 'oab48_break_clock_v1';
     const BREAK_INTERVAL_MS = 50 * 60 * 1000; // 50 minutos reais
     const BREAK_RESET_IDLE_MS = 15 * 60 * 1000; // se ficou 15+ min fora, inicia novo bloco
+    const BREAK_DISPLAY_SEC = 10; // permanece 10s em tela e retoma áudio se o usuário não pausar
     let breakBannerTimer = null;
+    let breakCountdownTimer = null;
+    let breakSpeakDelayTimer = null;
+    let breakResumeAfterReminder = false;
 
     function loadBreakClock() {
       try {
@@ -3594,34 +3599,77 @@
       return obj;
     }
 
-    function hideBreakReminder() {
+    function hideBreakReminder(resumeIfNeeded = false) {
       const b = document.getElementById('break-reminder-banner');
       if (b) b.classList.add('hidden');
       if (breakBannerTimer) { clearTimeout(breakBannerTimer); breakBannerTimer = null; }
+      if (breakCountdownTimer) { clearInterval(breakCountdownTimer); breakCountdownTimer = null; }
+      if (breakSpeakDelayTimer) { clearTimeout(breakSpeakDelayTimer); breakSpeakDelayTimer = null; }
+      const shouldResume = resumeIfNeeded && breakResumeAfterReminder && !state.isPaused;
+      breakResumeAfterReminder = false;
+      if (shouldResume) {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        setTimeout(() => {
+          if (!state.isPaused && !isSpeaking) startSpeechForCurrent();
+        }, 120);
+      }
     }
 
     function showBreakReminder() {
       if (state.breakReminderEnabled === false) return;
       const b = document.getElementById('break-reminder-banner');
       if (!b) return;
-      b.classList.remove('hidden');
-      if (state.speakBreakReminder !== false && 'speechSynthesis' in window) {
-        try {
-          const u = new SpeechSynthesisUtterance('50 minutos de estudo. Sugestão: faça uma pausa de 15 minutos e tome água.');
-          u.lang = 'pt-BR';
-          u.rate = Number(state.speechRate) || 1.0;
-          const vPick = typeof resolveSelectedVoice === 'function' ? resolveSelectedVoice() : { voice: null, pitch: 1.0 };
-          if (vPick.voice) u.voice = vPick.voice;
-          u.pitch = vPick.pitch || 1.0;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
+      const wasSpeaking = !!isSpeaking;
+      // Para o áudio em reprodução (preservando o checkpoint exato da frase) para o aviso ser ouvido claramente
+      if (wasSpeaking) {
+        stopSpeech(false);
       }
+      breakResumeAfterReminder = wasSpeaking;
+
+      b.classList.remove('hidden');
+      let remainingSec = BREAK_DISPLAY_SEC;
+      const cdEl = document.getElementById('break-countdown');
+      if (cdEl) {
+        cdEl.textContent = wasSpeaking ? `Retoma áudio em ${remainingSec}s` : `Fecha em ${remainingSec}s`;
+      }
+
       if (breakBannerTimer) clearTimeout(breakBannerTimer);
-      // Permanece visível por 25s; se o usuário não interagir, fecha e segue o estudo
+      if (breakCountdownTimer) clearInterval(breakCountdownTimer);
+      if (breakSpeakDelayTimer) clearTimeout(breakSpeakDelayTimer);
+
+      if (state.speakBreakReminder !== false && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        breakSpeakDelayTimer = setTimeout(() => {
+          breakSpeakDelayTimer = null;
+          if (b.classList.contains('hidden')) return;
+          try {
+            const u = new SpeechSynthesisUtterance('Atenção: você está utilizando o sistema há 50 minutos. Faça uma pausa de descanso e tome água.');
+            u.lang = 'pt-BR';
+            u.rate = Number(state.speechRate) || 1.0;
+            const vPick = typeof resolveSelectedVoice === 'function' ? resolveSelectedVoice() : { voice: null, pitch: 1.0 };
+            if (vPick.voice) u.voice = vPick.voice;
+            u.pitch = vPick.pitch || 1.0;
+            if (typeof activeUtterance !== 'undefined') activeUtterance = u;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }, 150);
+      }
+
+      breakCountdownTimer = setInterval(() => {
+        remainingSec--;
+        if (cdEl) {
+          cdEl.textContent = wasSpeaking ? `Retoma áudio em ${Math.max(0, remainingSec)}s` : `Fecha em ${Math.max(0, remainingSec)}s`;
+        }
+        if (remainingSec <= 0) {
+          clearInterval(breakCountdownTimer);
+          breakCountdownTimer = null;
+        }
+      }, 1000);
+
+      // Permanece visível por 10s; se o usuário não pausar, fecha o aviso e retoma o áudio de onde parou
       breakBannerTimer = setTimeout(() => {
-        b.classList.add('hidden');
-        breakBannerTimer = null;
-      }, 25000);
+        hideBreakReminder(true);
+      }, BREAK_DISPLAY_SEC * 1000);
     }
 
     function updateBreakTimerLabel(clock, nowMs) {
@@ -3682,11 +3730,13 @@
       });
     }
     const btnBreakDismiss = document.getElementById('btn-break-dismiss');
-    if (btnBreakDismiss) btnBreakDismiss.addEventListener('click', hideBreakReminder);
+    if (btnBreakDismiss) btnBreakDismiss.addEventListener('click', () => hideBreakReminder(true));
     const btnBreakPause = document.getElementById('btn-break-pause');
     if (btnBreakPause) {
       btnBreakPause.addEventListener('click', () => {
-        hideBreakReminder();
+        breakResumeAfterReminder = false;
+        hideBreakReminder(false);
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
         saveBreakClock({ blockStartMs: null, lastActiveMs: null, nextBreakAtMs: null });
         if (isSpeaking) stopSpeech(false);
         state.isPaused = true;
