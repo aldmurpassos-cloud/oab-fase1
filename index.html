@@ -707,15 +707,31 @@
 
   @page {
     size: A4 portrait;
-    margin: 12mm 13mm 22mm 13mm;
+    margin: 12mm 13mm 23mm 13mm;
+    @bottom-left {
+      content: "Aldmur Passos | Inteligência em Crédito & Reestruturação\AMogi das Cruzes (SP) · contato@aldmurpassos.com.br · www.aldmurpassos.com.br\AMaterial de distribuição gratuita – destinado ao auxílio na preparação para a 1ª Fase da OAB. Conteúdo baseado em fontes oficiais.";
+      white-space: pre-line;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 6.7pt;
+      line-height: 1.42;
+      color: #4b5563;
+      border-top: 0.75pt solid #6b7280;
+      padding-top: 2.5mm;
+      vertical-align: top;
+      text-align: left;
+      width: 100%;
+    }
     @bottom-right {
       content: "Pág. " counter(page) "/" counter(pages);
+      white-space: nowrap;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 7.5pt;
+      font-size: 7.2pt;
       font-weight: 700;
       color: #111827;
+      border-top: 0.75pt solid #6b7280;
+      padding-top: 2.5mm;
       vertical-align: top;
-      padding-top: 4mm;
+      text-align: right;
     }
   }
 
@@ -888,8 +904,9 @@
       page-break-inside: avoid;
     }
     .pr-footer {
-      position: fixed;
-      bottom: -16mm;
+      display: none !important;
+      position: static;
+      bottom: auto;
       left: 0;
       right: 0;
       border-top: 1px solid #6b7280;
@@ -1866,7 +1883,7 @@
           if (p.audioFilter === 'listened' || p.audioFilter === 'unlistened' || p.audioFilter === 'all') state.audioFilter = p.audioFilter;
           if (typeof p.speakFundamentacao === 'boolean') state.speakFundamentacao = p.speakFundamentacao;
           if (typeof p.speakBreakReminder === 'boolean') state.speakBreakReminder = p.speakBreakReminder;
-          if (typeof p.breakReminderEnabled === 'boolean') state.breakReminderEnabled = p.breakReminderEnabled;
+          state.breakReminderEnabled = true; // Sempre inicia ativado ao abrir o app; o usuário pode desligar quando quiser.
           if (Array.isArray(p.selectedOfficialExams) && p.selectedOfficialExams.length) {
             state.selectedOfficialExams = p.selectedOfficialExams;
           } else if (typeof p.officialExam === 'string' && p.officialExam) {
@@ -4638,11 +4655,6 @@
         </header>
         <main class="pr-list">${questionsHtml}</main>
         ${gabaritoHtml}
-        <footer class="pr-footer">
-          <div class="pr-footer-r1">Aldmur Passos | Inteligência em Crédito &amp; Reestruturação</div>
-          <div class="pr-footer-r2">Mogi das Cruzes (SP) · contato@aldmurpassos.com.br · www.aldmurpassos.com.br</div>
-          <div class="pr-footer-r3">Material de distribuição gratuita – destinado ao auxílio na preparação para a 1ª Fase da OAB. Conteúdo baseado em fontes oficiais.</div>
-        </footer>
       `;
 
       closePrintModal();
