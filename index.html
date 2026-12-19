@@ -908,6 +908,149 @@
     .pr-footer-r2 { color: #4b5563; }
     .pr-footer-r3 { color: #4b5563; font-style: italic; }
   }
+
+  /* === Nova Tela Inicial Simplificada === */
+  .home-hero {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .home-hero-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .home-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .home-q-tile {
+    border: 1.5px solid var(--border);
+    background: var(--card-muted);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .home-q-tile:hover { border-color: var(--primary); }
+  .home-q-tile.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .home-q-tile .emoji { font-size: 18px; line-height: 1.1; margin-bottom: 2px; }
+  .home-q-tile strong { font-size: 12px; font-weight: 800; line-height: 1.2; color: var(--text); }
+  .home-q-tile small { font-size: 10.5px; color: var(--text-muted); line-height: 1.2; }
+  .home-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+  }
+  .home-summary-bar #filter-summary {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .home-customize-btn {
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .home-quick-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .home-qt-pill {
+    flex: 1 1 100px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1.5px solid var(--border);
+    background: var(--card-muted);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .home-qt-pill.on {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .home-cta-primary {
+    width: 100%;
+    min-height: 46px;
+    font-size: 14.5px;
+    font-weight: 800;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(79,70,229,0.25);
+  }
+  .home-more-details {
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }
+  .home-more-details > summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    user-select: none;
+  }
+  .home-more-details > summary::-webkit-details-marker { display: none; }
+  .home-more-details[open] > summary { color: var(--primary); margin-bottom: 10px; }
+  .sr-only-chk {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0;
+  }
+  @media (max-width: 390px) {
+    .home-q-tile strong { font-size: 11px; }
+    .home-q-tile small { font-size: 9.5px; }
+    .home-qt-pill { font-size: 11px; padding: 6px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -1005,87 +1148,67 @@
         <button id="btn-quick-review" type="button" style="padding:7px 12px; border-radius:9px; border:0; background:var(--rose); color:#fff; font-size:12px; font-weight:700; cursor:pointer;">Revisar agora</button>
       </div>
 
-      <!-- Filters -->
+      <!-- Filters (Tela Inicial Simplificada) -->
       <section id="filters-card" class="panel">
-        <button id="btn-toggle-filters" type="button" class="filter-toggle">
-          <div class="filter-toggle-left">
-            <span class="filter-icon-box">
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
-            </span>
-            <div style="min-width:0;">
-              <div style="font-size:14px; font-weight:700;">Montar Sessão de Estudo</div>
-              <div id="filter-summary" style="font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Misturado • 40 questões • Não lidas</div>
-            </div>
-          </div>
-          <svg id="chevron-filters" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted); transition:transform 0.2s;"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-
-        <div id="filters-panel" class="filter-body">
-          <div>
-            <span class="field-label">Matérias</span>
-            <div class="mode-grid">
-              <button id="mode-mixed" type="button" class="btn-choice">Misturado (Todas)</button>
-              <button id="mode-core" type="button" class="btn-choice">Núcleo Duro (48q • 60%)</button>
-              <button id="mode-custom" type="button" class="btn-choice">Escolher Temas/Matérias</button>
-              <button id="mode-official" type="button" class="btn-choice">Provas Oficiais (80q)</button>
-            </div>
-
-            <div id="core-banner" class="core-banner hidden" style="margin-top:8px;">
-              <strong>Núcleo Duro OAB (8 matérias = 48 questões / 60,0% da prova):</strong> Ética (8q • 10,0%), Constitucional, Civil, Proc. Civil, Penal e Proc. Penal (6q • 7,5% cada), Administrativo e Trabalho (5q • 6,3% cada).
-            </div>
-
-            <div id="official-box" class="hidden" style="margin-top:10px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <span class="field-label" style="margin:0;">Escolha a Prova Oficial (pode marcar mais de uma)</span>
-                <a href="https://drive.google.com/drive/folders/1jG43wGewddF26_IES00BGzMz3E__CZwt?usp=sharing" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:9px; background:var(--primary-soft); border:1px solid rgba(79,70,229,0.3); color:var(--primary); font-size:11.5px; font-weight:700; text-decoration:none;">📄 Baixar Provas e Gabaritos (PDF) ↗</a>
-              </div>
-              <div id="official-grid" class="subjects-grid"></div>
-            </div>
-
-            <div id="subjects-box" class="hidden" style="margin-top:10px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span style="font-size:12px; color:var(--text-muted);">Toque nas disciplinas desejadas:</span>
-                <div style="display:flex; gap:10px;">
-                  <button id="btn-select-all-subj" type="button" style="border:0; background:none; color:var(--primary-text); font-size:12px; font-weight:600;">Todas</button>
-                  <button id="btn-clear-subj" type="button" style="border:0; background:none; color:var(--text-muted); font-size:12px; font-weight:600;">Limpar</button>
-                </div>
-              </div>
-              <div id="subjects-grid" class="subjects-grid"></div>
-            </div>
+        <div class="home-hero">
+          <div class="home-hero-label">Começar nova sessão</div>
+          <div class="home-quick-grid" role="group" aria-label="Atalhos rápidos de estudo">
+            <button id="tile-preset-mixed" type="button" class="home-q-tile selected" data-preset="mixed">
+              <span class="emoji">⚡</span>
+              <strong>Treino Rápido</strong>
+              <small>40q • Misturado</small>
+            </button>
+            <button id="tile-preset-core" type="button" class="home-q-tile" data-preset="core">
+              <span class="emoji">🎯</span>
+              <strong>Núcleo Duro</strong>
+              <small>48q • 60% prova</small>
+            </button>
+            <button id="tile-preset-official" type="button" class="home-q-tile" data-preset="official">
+              <span class="emoji">📄</span>
+              <strong>Provas FGV</strong>
+              <small>80q • Oficiais</small>
+            </button>
           </div>
 
-          <div>
-            <label for="input-search" class="field-label">Buscar por Tema, Artigo ou Palavra-chave (opcional)</label>
-            <div style="display:flex; gap:8px; align-items:stretch;">
-              <input id="input-search" type="search" enterkeyhint="search" class="text-input" style="flex:1;" placeholder="Ex.: honorários, CPI, usucapião, Súmula, Art. 312..." />
-              <button id="btn-search-go" type="button" title="Buscar questões" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-size:13px; font-weight:700; flex-shrink:0;">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <span>Buscar</span>
-              </button>
-            </div>
-            <div id="search-match-count" style="font-size:11px; color:var(--text-muted); margin-top:5px; min-height:15px;"></div>
+          <div class="home-summary-bar">
+            <div id="filter-summary">Misturado • 40 questões • Não lidas</div>
+            <button id="btn-toggle-filters" type="button" class="home-customize-btn" aria-expanded="false" aria-controls="filters-panel">
+              <span>Personalizar</span>
+              <svg id="chevron-filters" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" style="transition:transform 0.2s;"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
           </div>
 
-          <div class="two-col">
+          <div id="filters-panel" class="filter-body hidden" style="padding:10px 0 4px; border-top:1px solid var(--border); margin-top:2px;">
             <div>
-              <span class="field-label">Filtro de Leitura</span>
-              <div class="status-grid">
-                <button data-status="unread" type="button" class="pill-btn status-btn">Não lidas</button>
-                <button data-status="all" type="button" class="pill-btn status-btn">Todas</button>
-                <button data-status="read" type="button" class="pill-btn status-btn">Já lidas</button>
-                <button data-status="fav" type="button" class="pill-btn status-btn">Favoritas ★</button>
-                <button data-status="review" type="button" class="pill-btn status-btn">Para revisar</button>
+              <span class="field-label">Matérias</span>
+              <div class="mode-grid">
+                <button id="mode-mixed" type="button" class="btn-choice">Misturado (Todas)</button>
+                <button id="mode-core" type="button" class="btn-choice">Núcleo Duro (48q • 60%)</button>
+                <button id="mode-custom" type="button" class="btn-choice">Escolher Temas/Matérias</button>
+                <button id="mode-official" type="button" class="btn-choice">Provas Oficiais (80q)</button>
               </div>
-              <div style="margin-top:10px;">
-                <span class="field-label" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                  <span>Filtro de Áudio</span>
-                  <span id="audio-filter-hint" style="font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:none; letter-spacing:0;">Todas</span>
-                </span>
-                <div class="audio-seg-toggle" role="group" aria-label="Filtro de áudio">
-                  <button id="btn-audio-filter-all" data-audio-filter="all" type="button" class="audio-seg-btn">Todas</button>
-                  <button id="btn-audio-filter-listened" data-audio-filter="listened" type="button" class="audio-seg-btn">🎧 Ouvidas</button>
-                  <button id="btn-audio-filter-unlistened" data-audio-filter="unlistened" type="button" class="audio-seg-btn">Não ouvidas</button>
+
+              <div id="core-banner" class="core-banner hidden" style="margin-top:8px;">
+                <strong>Núcleo Duro OAB (8 matérias = 48 questões / 60,0% da prova):</strong> Ética (8q • 10,0%), Constitucional, Civil, Proc. Civil, Penal e Proc. Penal (6q • 7,5% cada), Administrativo e Trabalho (5q • 6,3% cada).
+              </div>
+
+              <div id="official-box" class="hidden" style="margin-top:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <span class="field-label" style="margin:0;">Escolha a Prova Oficial (pode marcar mais de uma)</span>
+                  <a href="https://drive.google.com/drive/folders/1jG43wGewddF26_IES00BGzMz3E__CZwt?usp=sharing" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:9px; background:var(--primary-soft); border:1px solid rgba(79,70,229,0.3); color:var(--primary); font-size:11.5px; font-weight:700; text-decoration:none;">📄 Baixar Provas e Gabaritos (PDF) ↗</a>
                 </div>
+                <div id="official-grid" class="subjects-grid"></div>
+              </div>
+
+              <div id="subjects-box" class="hidden" style="margin-top:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-size:12px; color:var(--text-muted);">Toque nas disciplinas desejadas:</span>
+                  <div style="display:flex; gap:10px;">
+                    <button id="btn-select-all-subj" type="button" style="border:0; background:none; color:var(--primary-text); font-size:12px; font-weight:600;">Todas</button>
+                    <button id="btn-clear-subj" type="button" style="border:0; background:none; color:var(--text-muted); font-size:12px; font-weight:600;">Limpar</button>
+                  </div>
+                </div>
+                <div id="subjects-grid" class="subjects-grid"></div>
               </div>
             </div>
 
@@ -1097,19 +1220,66 @@
                 <button data-qty="40" type="button" class="pill-btn qty-btn">40</button>
                 <button data-qty="80" type="button" class="pill-btn qty-btn">80</button>
                 <button data-qty="all" type="button" class="pill-btn qty-btn">Todas</button>
-                <input id="input-custom-qty" type="number" min="1" max="1593" placeholder="Outro" class="qty-input" />
+                <input id="input-custom-qty" type="number" min="1" max="1713" placeholder="Outro" class="qty-input" />
               </div>
             </div>
+
+            <details class="home-more-details">
+              <summary>▸ Mais opções (busca, leitura e áudio)</summary>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label for="input-search" class="field-label">Buscar por Tema, Artigo ou Palavra-chave (opcional)</label>
+                  <div style="display:flex; gap:8px; align-items:stretch;">
+                    <input id="input-search" type="search" enterkeyhint="search" class="text-input" style="flex:1;" placeholder="Ex.: honorários, CPI, usucapião, Súmula, Art. 312..." />
+                    <button id="btn-search-go" type="button" title="Buscar questões" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; border-radius:11px; border:none; background:var(--primary); color:#ffffff; font-size:13px; font-weight:700; flex-shrink:0;">
+                      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <span>Buscar</span>
+                    </button>
+                  </div>
+                  <div id="search-match-count" style="font-size:11px; color:var(--text-muted); margin-top:5px; min-height:15px;"></div>
+                </div>
+
+                <div>
+                  <span class="field-label">Filtro de Leitura</span>
+                  <div class="status-grid">
+                    <button data-status="unread" type="button" class="pill-btn status-btn">Não lidas</button>
+                    <button data-status="all" type="button" class="pill-btn status-btn">Todas</button>
+                    <button data-status="read" type="button" class="pill-btn status-btn">Já lidas</button>
+                    <button data-status="fav" type="button" class="pill-btn status-btn">Favoritas ★</button>
+                    <button data-status="review" type="button" class="pill-btn status-btn">Para revisar</button>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="field-label" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                    <span>Filtro de Áudio</span>
+                    <span id="audio-filter-hint" style="font-size:10.5px; font-weight:600; color:var(--text-muted); text-transform:none; letter-spacing:0;">Todas</span>
+                  </span>
+                  <div class="audio-seg-toggle" role="group" aria-label="Filtro de áudio">
+                    <button id="btn-audio-filter-all" data-audio-filter="all" type="button" class="audio-seg-btn">Todas</button>
+                    <button id="btn-audio-filter-listened" data-audio-filter="listened" type="button" class="audio-seg-btn">🎧 Ouvidas</button>
+                    <button id="btn-audio-filter-unlistened" data-audio-filter="unlistened" type="button" class="audio-seg-btn">Não ouvidas</button>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
 
-          <div class="filter-footer">
-            <div class="chk-row">
-              <label><input id="chk-shuffle" type="checkbox" checked /> Ordem aleatória</label>
-              <label><input id="chk-auto-reveal" type="checkbox" /> Mostrar resposta direto</label>
-              <label title="Exibe uma sugestão discreta de pausa de 15 min e água a cada 50 min de estudo (sem interromper se você ignorar)"><input id="chk-break-reminder" type="checkbox" checked /> Sugestão de pausa (50 min)</label>
-            </div>
-            <button id="btn-start-session" type="button" class="btn-primary">Gerar Nova Sessão</button>
+          <!-- 3 Preferências Rápidas visíveis direto na tela inicial -->
+          <div class="home-quick-toggles" role="group" aria-label="Preferências rápidas da sessão">
+            <button id="pill-shuffle" type="button" class="home-qt-pill on" title="Embaralhar ordem das questões">🔀 Aleatório</button>
+            <button id="pill-auto-reveal" type="button" class="home-qt-pill" title="Mostrar resposta e fundamentação direto">👁️ Resposta direta</button>
+            <button id="pill-break-reminder" type="button" class="home-qt-pill on" title="Avisar para fazer pausa de 15 min e beber água a cada 50 min">💧 Pausa 50m</button>
           </div>
+
+          <!-- Checkboxes originais ocultos para manter 100% da compatibilidade JS/persistência -->
+          <div class="sr-only-chk" aria-hidden="true">
+            <input id="chk-shuffle" type="checkbox" checked />
+            <input id="chk-auto-reveal" type="checkbox" />
+            <input id="chk-break-reminder" type="checkbox" checked />
+          </div>
+
+          <button id="btn-start-session" type="button" class="btn-primary home-cta-primary">▶ Gerar Nova Sessão</button>
         </div>
       </section>
 
@@ -1952,8 +2122,9 @@
     function showConfigScreen() {
       stopSpeech();
       document.getElementById('filters-card').classList.remove('hidden');
-      document.getElementById('filters-panel').classList.remove('hidden');
+      document.getElementById('filters-panel').classList.add('hidden');
       document.getElementById('chevron-filters').classList.remove('rotate-180');
+      document.getElementById('btn-toggle-filters')?.setAttribute('aria-expanded', 'false');
       document.getElementById('session-area').classList.add('hidden');
       updatePausedBanner();
       renderSavedPlans();
@@ -2145,6 +2316,19 @@
       const stMap = { unread: 'Não lidas', all: 'Todas', read: 'Já lidas', fav: 'Favoritas', review: 'Para revisar' };
       const afTxt = state.audioFilter === 'listened' ? ' • 🎧 Ouvidas' : (state.audioFilter === 'unlistened' ? ' • Não ouvidas' : '');
       document.getElementById('filter-summary').textContent = `${modeTxt} • ${qtyTxt} • ${stMap[state.statusFilter]}${afTxt}`;
+      document.getElementById('tile-preset-mixed')?.classList.toggle('selected', state.mode === 'mixed');
+      document.getElementById('tile-preset-core')?.classList.toggle('selected', state.mode === 'core');
+      document.getElementById('tile-preset-official')?.classList.toggle('selected', state.mode === 'official');
+      document.getElementById('pill-shuffle')?.classList.toggle('on', Boolean(state.shuffle));
+      document.getElementById('pill-auto-reveal')?.classList.toggle('on', Boolean(state.autoReveal));
+      document.getElementById('pill-break-reminder')?.classList.toggle('on', state.breakReminderEnabled !== false);
+      const startBtnEl = document.getElementById('btn-start-session');
+      if (startBtnEl) {
+        if (state.mode === 'core') startBtnEl.textContent = '▶ Gerar Núcleo Duro (48q)';
+        else if (state.mode === 'official') startBtnEl.textContent = '▶ Gerar Prova Oficial (80q)';
+        else if (state.qty === 'all') startBtnEl.textContent = '▶ Gerar Nova Sessão (Todas)';
+        else startBtnEl.textContent = `▶ Gerar Nova Sessão (${state.qty}q)`;
+      }
       const s1 = document.getElementById('input-search');
       const s2 = document.getElementById('session-search-input');
       const sClr = document.getElementById('btn-session-clear-search');
@@ -3357,8 +3541,10 @@
     document.getElementById('tab-tracking').addEventListener('click', () => switchMainTab('tracking'));
 
     document.getElementById('btn-toggle-filters').addEventListener('click', () => {
-      document.getElementById('filters-panel').classList.toggle('hidden');
-      document.getElementById('chevron-filters').classList.toggle('rotate-180');
+      const fp = document.getElementById('filters-panel');
+      const isHidden = fp.classList.toggle('hidden');
+      document.getElementById('chevron-filters').classList.toggle('rotate-180', !isHidden);
+      document.getElementById('btn-toggle-filters').setAttribute('aria-expanded', String(!isHidden));
     });
     document.getElementById('mode-mixed').addEventListener('click', () => { state.mode = 'mixed'; renderFilterControls(); });
     document.getElementById('mode-core').addEventListener('click', () => { state.mode = 'core'; state.selectedSubjects = [...CORE_SUBJECTS]; renderFilterControls(); });
@@ -4426,6 +4612,42 @@
       const chosen = document.querySelector('input[name="print-mode"]:checked');
       buildAndPrintSelection(chosen ? chosen.value : 'estudo');
     });
+
+  
+    /* === Atalhos rápidos e pills da Nova Tela Inicial === */
+    document.getElementById('tile-preset-mixed')?.addEventListener('click', () => {
+      state.mode = 'mixed';
+      if (!state.qty || state.qty === 48) state.qty = 40;
+      renderFilterControls();
+    });
+    document.getElementById('tile-preset-core')?.addEventListener('click', () => {
+      state.mode = 'core';
+      renderFilterControls();
+    });
+    document.getElementById('tile-preset-official')?.addEventListener('click', () => {
+      state.mode = 'official';
+      const fp = document.getElementById('filters-panel');
+      if (fp && fp.classList.contains('hidden')) {
+        fp.classList.remove('hidden');
+        document.getElementById('chevron-filters')?.classList.add('rotate-180');
+        document.getElementById('btn-toggle-filters')?.setAttribute('aria-expanded', 'true');
+      }
+      renderFilterControls();
+    });
+
+    function wireQuickPill(pillId, chkId) {
+      const pill = document.getElementById(pillId);
+      const chk = document.getElementById(chkId);
+      if (!pill || !chk) return;
+      pill.addEventListener('click', () => {
+        chk.checked = !chk.checked;
+        chk.dispatchEvent(new Event('change', { bubbles: true }));
+        pill.classList.toggle('on', chk.checked);
+      });
+    }
+    wireQuickPill('pill-shuffle', 'chk-shuffle');
+    wireQuickPill('pill-auto-reveal', 'chk-auto-reveal');
+    wireQuickPill('pill-break-reminder', 'chk-break-reminder');
 
   </script><!-- End Cloudflare Web Analytics -->
 
