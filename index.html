@@ -1456,6 +1456,7 @@
             <button id="btn-auto-advance-speech" type="button" class="audio-chip-btn on" title="Passar automaticamente para a próxima questão ao terminar a leitura">⏭ Auto: On</button>
             <button id="btn-speak-fund" type="button" class="audio-chip-btn on" title="Ativar ou desativar a leitura da Fundamentação Legal (útil para ouvir dirigindo)">Ler fundamentação: Sim</button>
             <button id="btn-speak-break" type="button" class="audio-chip-btn on" title="Falar aviso de pausa e água a cada 50 minutos">💧 Aviso 50m: Sim</button>
+            <button id="btn-voices-help" type="button" class="audio-chip-btn" title="Como baixar vozes mais naturais em Português (Brasil) no seu aparelho">🎙 Baixar vozes</button>
           </div>
           <div id="audio-mini-status" style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11.5px; color:var(--text-muted); padding-top:2px;">
             <span id="audio-mini-label" style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Pronto para leitura</span>
@@ -1702,6 +1703,35 @@
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
         <button id="btn-cancel-print" type="button" class="btn-nav">Cancelar</button>
         <button id="btn-run-print" type="button" class="btn-primary" style="min-height:42px; padding:9px 16px;">Gerar PDF / Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-voices-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voices-modal-title">
+    <div class="modal-card" style="max-width:480px; max-height:84vh; overflow-y:auto; gap:11px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h3 id="voices-modal-title" style="margin:0; font-size:17px; font-weight:800;">🎙 Baixar vozes em Português (BR)</h3>
+        <button id="btn-close-voices" type="button" class="icon-btn" aria-label="Fechar" style="font-weight:800;">✕</button>
+      </div>
+      <p style="margin:0; font-size:12.5px; line-height:1.45; color:var(--text-muted);">O app usa as vozes gratuitas instaladas no próprio aparelho. Se a voz estiver robótica ou indisponível, siga o passo do seu sistema:</p>
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:12.3px; line-height:1.45; color:var(--text);">
+        <div style="padding:9px 11px; border-radius:10px; background:var(--card-muted); border:1px solid var(--border);">
+          <strong>Android:</strong> Configurações → Acessibilidade → Saída de conversão de texto em voz → Serviços de fala do Google → Instalar dados de voz → <strong>Português (Brasil)</strong>.
+          <div style="margin-top:4px;"><a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700; text-decoration:none;">Abrir Serviços de fala do Google na Play Store ↗</a></div>
+        </div>
+        <div style="padding:9px 11px; border-radius:10px; background:var(--card-muted); border:1px solid var(--border);">
+          <strong>iPhone / iPad (iOS):</strong> Ajustes → Acessibilidade → Conteúdo Falado → Vozes → <strong>Português (Brasil)</strong> → baixe <em>Luciana (Aprimorada)</em> ou <em>Felipe (Aprimorada)</em>.
+        </div>
+        <div style="padding:9px 11px; border-radius:10px; background:var(--card-muted); border:1px solid var(--border);">
+          <strong>Windows 10/11:</strong> Configurações → Hora e idioma → Fala → Adicionar vozes → <strong>Português (Brasil)</strong>. <em>Dica:</em> no <strong>Microsoft Edge</strong>, as vozes neurais <strong>Francisca</strong> e <strong>Antonio</strong> já vêm prontas online, sem instalar nada.
+        </div>
+        <div style="padding:9px 11px; border-radius:10px; background:var(--card-muted); border:1px solid var(--border);">
+          <strong>Mac (macOS):</strong> Ajustes do Sistema → Acessibilidade → Conteúdo Falado → Voz do Sistema → Gerenciar Vozes → <strong>Português (Brasil)</strong> → baixe <em>Luciana</em> ou <em>Felipe (Aprimorada)</em>.
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4;">Após baixar uma nova voz, feche e reabra o app para ela aparecer automaticamente na lista.</div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="btn-ok-voices" type="button" class="btn-primary" style="min-height:40px; padding:8px 18px;">Entendi</button>
       </div>
     </div>
   </div>
@@ -4826,6 +4856,18 @@
         catch (e) { showToast(shareUrl); }
         document.body.removeChild(ta);
       }
+    });
+
+  
+
+    /* === Guia opcional para baixar vozes pt-BR === */
+    const openVoicesModal = () => document.getElementById('modal-voices-help')?.classList.remove('hidden');
+    const closeVoicesModal = () => document.getElementById('modal-voices-help')?.classList.add('hidden');
+    document.getElementById('btn-voices-help')?.addEventListener('click', openVoicesModal);
+    document.getElementById('btn-close-voices')?.addEventListener('click', closeVoicesModal);
+    document.getElementById('btn-ok-voices')?.addEventListener('click', closeVoicesModal);
+    document.getElementById('modal-voices-help')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-voices-help') closeVoicesModal();
     });
 
   </script>
