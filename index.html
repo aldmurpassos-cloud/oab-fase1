@@ -1182,6 +1182,20 @@
     </div>
   </div>
 
+  <div id="modal-end-list" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="end-list-title">
+    <div class="modal-card" style="max-width:440px; gap:14px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:24px;">🏁</span>
+        <h3 id="end-list-title" style="margin:0; font-size:17px; font-weight:800;">Final da lista de questões</h3>
+      </div>
+      <p id="end-list-desc" style="margin:0; font-size:13.5px; line-height:1.45; color:var(--text-muted);">Você concluiu todas as questões desta trilha em áudio. Deseja reiniciar a lista atual?</p>
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button id="btn-end-list-home" type="button" class="btn-nav" style="min-height:42px; padding:9px 15px; font-weight:700;">← Não, voltar à tela inicial</button>
+        <button id="btn-end-list-restart" type="button" style="min-height:42px; padding:9px 16px; border-radius:10px; border:0; background:var(--primary); color:#fff; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(79,70,229,0.28);">↺ Sim, reiniciar lista</button>
+      </div>
+    </div>
+  </div>
+
 
   <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
     <div class="modal-card" style="max-width:520px; max-height:84vh; overflow-y:auto; gap:12px;">
@@ -2479,11 +2493,76 @@
             }, 1300);
           } else {
             stopSpeech(true);
-            showToast('Fim da sessão! Todas as questões lidas em voz alta.');
+            showEndOfAudioListModal();
           }
         } else {
           stopSpeech(true);
         }
+      });
+    }
+
+    let endListSpeakTimer = null;
+
+    function closeEndOfAudioListModal() {
+      const m = document.getElementById('modal-end-list');
+      if (m) m.classList.add('hidden');
+      if (endListSpeakTimer) { clearTimeout(endListSpeakTimer); endListSpeakTimer = null; }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function showEndOfAudioListModal() {
+      const m = document.getElementById('modal-end-list');
+      const desc = document.getElementById('end-list-desc');
+      const total = Array.isArray(state.sessionIds) ? state.sessionIds.length : 0;
+      if (desc) {
+        desc.textContent = `Você concluiu todas as ${total} ${total === 1 ? 'questão' : 'questões'} desta trilha em áudio. Deseja reiniciar a lista atual ou voltar à tela inicial?`;
+      }
+      if (m) m.classList.remove('hidden');
+      showToast('Final da lista! Deseja reiniciar ou voltar à tela inicial?');
+      if (endListSpeakTimer) clearTimeout(endListSpeakTimer);
+      if ('speechSynthesis' in window) {
+        endListSpeakTimer = setTimeout(() => {
+          endListSpeakTimer = null;
+          if (!m || m.classList.contains('hidden')) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance('Final da lista. Todas as questões desta trilha foram concluídas. Deseja reiniciar a lista atual ou voltar à tela inicial?');
+            u.lang = 'pt-BR';
+            u.rate = Number(state.speechRate) || 1.0;
+            const vPick = typeof resolveSelectedVoice === 'function' ? resolveSelectedVoice() : { voice: null, pitch: 1.0 };
+            if (vPick.voice) u.voice = vPick.voice;
+            u.pitch = vPick.pitch || 1.0;
+            if (typeof activeUtterance !== 'undefined') activeUtterance = u;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }, 160);
+      }
+    }
+
+    const btnEndListRestart = document.getElementById('btn-end-list-restart');
+    if (btnEndListRestart) {
+      btnEndListRestart.addEventListener('click', () => {
+        closeEndOfAudioListModal();
+        if (!Array.isArray(state.sessionIds) || !state.sessionIds.length) {
+          showConfigScreen();
+          return;
+        }
+        state.currentIndex = 0;
+        state.audioCheckpoint = null;
+        state.isPaused = false;
+        saveState();
+        renderCard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Reiniciando a lista atual em áudio...');
+        setTimeout(() => startSpeechForCurrent(0), 150);
+      });
+    }
+
+    const btnEndListHome = document.getElementById('btn-end-list-home');
+    if (btnEndListHome) {
+      btnEndListHome.addEventListener('click', () => {
+        closeEndOfAudioListModal();
+        showConfigScreen();
       });
     }
 
