@@ -988,18 +988,24 @@
     flex: 1;
   }
   .home-customize-btn {
-    border: 0;
-    background: transparent;
+    border: 1.5px solid var(--primary);
+    background: var(--card);
     color: var(--primary);
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 4px;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    box-shadow: 0 1px 4px rgba(79,70,229,0.14);
     white-space: nowrap;
     flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .home-customize-btn:hover {
+    background: var(--primary-soft);
   }
   .home-quick-toggles {
     display: flex;
@@ -1247,7 +1253,7 @@
           <div class="home-summary-bar">
             <div id="filter-summary">Misturado • 40 questões • Não lidas</div>
             <button id="btn-toggle-filters" type="button" class="home-customize-btn" aria-expanded="false" aria-controls="filters-panel">
-              <span>Personalizar</span>
+              <span>⚙️ Personalizar filtros</span>
               <svg id="chevron-filters" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" style="transition:transform 0.2s;"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
