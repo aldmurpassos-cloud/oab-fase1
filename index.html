@@ -1183,15 +1183,22 @@
   </div>
 
   <div id="modal-end-list" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="end-list-title">
-    <div class="modal-card" style="max-width:440px; gap:14px;">
+    <div class="modal-card" style="max-width:480px; gap:14px;">
       <div style="display:flex; align-items:center; gap:10px;">
         <span style="font-size:24px;">🏁</span>
         <h3 id="end-list-title" style="margin:0; font-size:17px; font-weight:800;">Final da lista de questões</h3>
       </div>
-      <p id="end-list-desc" style="margin:0; font-size:13.5px; line-height:1.45; color:var(--text-muted);">Você concluiu todas as questões desta trilha em áudio. Deseja reiniciar a lista atual?</p>
-      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:4px;">
-        <button id="btn-end-list-home" type="button" class="btn-nav" style="min-height:42px; padding:9px 15px; font-weight:700;">← Não, voltar à tela inicial</button>
-        <button id="btn-end-list-restart" type="button" style="min-height:42px; padding:9px 16px; border-radius:10px; border:0; background:var(--primary); color:#fff; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(79,70,229,0.28);">↺ Sim, reiniciar lista</button>
+      <p id="end-list-desc" style="margin:0; font-size:13.5px; line-height:1.45; color:var(--text-muted);">Você concluiu todas as questões desta trilha em áudio. Escolha como deseja continuar:</p>
+      <div id="end-list-suggestion-box" style="padding:11px 13px; border-radius:12px; border:1px solid rgba(79,70,229,0.3); background:rgba(79,70,229,0.08); font-size:12.5px; line-height:1.45; color:var(--text);">
+        <div style="font-weight:800; margin-bottom:3px; color:var(--primary);">✨ Nova seleção sugerida pelo app</div>
+        <div id="end-list-suggestion-text">Preparando uma seleção diferente da que terminou...</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:2px;">
+        <button id="btn-end-list-new" type="button" style="min-height:44px; width:100%; padding:10px 16px; border-radius:11px; border:0; background:var(--primary); color:#fff; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(79,70,229,0.28);">✨ Ouvir nova seleção sugerida</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btn-end-list-restart" type="button" style="flex:1 1 170px; min-height:42px; padding:9px 14px; border-radius:10px; border:1.5px solid rgba(79,70,229,0.4); background:var(--card-muted); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer;">↺ Ouvir a mesma lista</button>
+          <button id="btn-end-list-home" type="button" class="btn-nav" style="flex:1 1 170px; min-height:42px; padding:9px 14px; font-weight:700;">← Tela inicial</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2502,6 +2509,52 @@
     }
 
     let endListSpeakTimer = null;
+    let suggestedNewSessionIds = [];
+
+    function shuffleArrLocal(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function buildSuggestedNewSelection() {
+      const prevArr = Array.isArray(state.sessionIds) ? state.sessionIds : [];
+      const prevSet = new Set(prevArr);
+      const listenedSet = new Set(Array.isArray(state.listenedIds) ? state.listenedIds : []);
+      const readSet = new Set(Array.isArray(state.readIds) ? state.readIds : []);
+      const targetLen = Math.max(10, Math.min(prevArr.length || 40, QUESTIONS_DB.length));
+
+      const freshUnheard = [];
+      const freshOther = [];
+      const fallbackAll = [];
+      for (let i = 0; i < QUESTIONS_DB.length; i++) {
+        const q = QUESTIONS_DB[i];
+        fallbackAll.push(q.id);
+        if (!prevSet.has(q.id)) {
+          if (!listenedSet.has(q.id) && !readSet.has(q.id)) freshUnheard.push(q.id);
+          else freshOther.push(q.id);
+        }
+      }
+      let pool = shuffleArrLocal(freshUnheard).concat(shuffleArrLocal(freshOther));
+      if (pool.length === 0) pool = shuffleArrLocal(fallbackAll);
+      const ids = pool.slice(0, Math.min(targetLen, pool.length));
+
+      // Resumo de disciplinas para mostrar na prévia da sugestão
+      const discCount = {};
+      for (const id of ids) {
+        const q = getById(id);
+        if (q && q.m) discCount[q.m] = (discCount[q.m] || 0) + 1;
+      }
+      const topDiscs = Object.entries(discCount)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(x => x[0].replace(/^Direito\s+(?:do|da|dos|das)?\s*/i, '').trim() || x[0]);
+      const freshCount = ids.filter(id => !listenedSet.has(id) && !readSet.has(id)).length;
+      return { ids, freshCount, topDiscs, usedDifferent: freshUnheard.length + freshOther.length > 0 };
+    }
 
     function closeEndOfAudioListModal() {
       const m = document.getElementById('modal-end-list');
@@ -2513,12 +2566,28 @@
     function showEndOfAudioListModal() {
       const m = document.getElementById('modal-end-list');
       const desc = document.getElementById('end-list-desc');
+      const sugText = document.getElementById('end-list-suggestion-text');
+      const btnNew = document.getElementById('btn-end-list-new');
       const total = Array.isArray(state.sessionIds) ? state.sessionIds.length : 0;
+
+      const sug = buildSuggestedNewSelection();
+      suggestedNewSessionIds = sug.ids;
+
       if (desc) {
-        desc.textContent = `Você concluiu todas as ${total} ${total === 1 ? 'questão' : 'questões'} desta trilha em áudio. Deseja reiniciar a lista atual ou voltar à tela inicial?`;
+        desc.textContent = `Você concluiu todas as ${total} ${total === 1 ? 'questão' : 'questões'} desta trilha em áudio. Escolha como deseja continuar:`;
+      }
+      if (sugText) {
+        const discsLabel = sug.topDiscs.length ? ` (destaque: ${sug.topDiscs.join(', ')})` : '';
+        const freshLabel = sug.freshCount > 0 ? `, sendo ${sug.freshCount} ainda não vistas` : '';
+        sugText.textContent = sug.usedDifferent
+          ? `${sug.ids.length} questões diferentes da lista que terminou${freshLabel}${discsLabel}.`
+          : `Nova ordem embaralhada com ${sug.ids.length} questões do banco completo${discsLabel}.`;
+      }
+      if (btnNew) {
+        btnNew.textContent = `✨ Ouvir nova seleção (${sug.ids.length}q)`;
       }
       if (m) m.classList.remove('hidden');
-      showToast('Final da lista! Deseja reiniciar ou voltar à tela inicial?');
+      showToast('Final da lista! Nova seleção sugerida pelo app.');
       if (endListSpeakTimer) clearTimeout(endListSpeakTimer);
       if ('speechSynthesis' in window) {
         endListSpeakTimer = setTimeout(() => {
@@ -2526,7 +2595,7 @@
           if (!m || m.classList.contains('hidden')) return;
           try {
             window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance('Final da lista. Todas as questões desta trilha foram concluídas. Deseja reiniciar a lista atual ou voltar à tela inicial?');
+            const u = new SpeechSynthesisUtterance(`Final da lista. Todas as questões desta trilha foram concluídas. O aplicativo preparou uma nova seleção com ${sug.ids.length} questões diferentes. Deseja ouvir a nova seleção, reiniciar a mesma lista ou voltar à tela inicial?`);
             u.lang = 'pt-BR';
             u.rate = Number(state.speechRate) || 1.0;
             const vPick = typeof resolveSelectedVoice === 'function' ? resolveSelectedVoice() : { voice: null, pitch: 1.0 };
@@ -2537,6 +2606,26 @@
           } catch (e) {}
         }, 160);
       }
+    }
+
+    const btnEndListNew = document.getElementById('btn-end-list-new');
+    if (btnEndListNew) {
+      btnEndListNew.addEventListener('click', () => {
+        closeEndOfAudioListModal();
+        if (!Array.isArray(suggestedNewSessionIds) || !suggestedNewSessionIds.length) {
+          showConfigScreen();
+          return;
+        }
+        state.sessionIds = suggestedNewSessionIds.slice();
+        state.currentIndex = 0;
+        state.audioCheckpoint = null;
+        state.isPaused = false;
+        saveState();
+        renderCard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Nova seleção iniciada (${state.sessionIds.length} questões)!`);
+        setTimeout(() => startSpeechForCurrent(0), 150);
+      });
     }
 
     const btnEndListRestart = document.getElementById('btn-end-list-restart');
@@ -2553,7 +2642,7 @@
         saveState();
         renderCard();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('Reiniciando a lista atual em áudio...');
+        showToast('Reiniciando a mesma lista em áudio...');
         setTimeout(() => startSpeechForCurrent(0), 150);
       });
     }
